@@ -2,6 +2,7 @@ import "@/styles/globals.css";
 
 import type { Metadata } from "next";
 
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { inter } from "@/configs/font";
 import { cn } from "@/lib/utils";
 
@@ -9,8 +10,10 @@ export const metadata: Metadata = { title: "Hệ Thống Du Lịch Ẩm Thực Q
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
     return (
-        <html lang="en" className={cn("h-full antialiased font-sans", inter.variable)}>
-            <body>{children}</body>
+        <html lang="en" dir="ltr" suppressHydrationWarning>
+            <body className={cn("h-full antialiased font-sans", inter.variable)}>
+                <TooltipProvider>{children}</TooltipProvider>
+            </body>
         </html>
     );
 }
