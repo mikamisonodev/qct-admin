@@ -14,6 +14,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/spinner";
 import authClient from "@/lib/auth";
 
 const loginSchema = z.object({
@@ -46,12 +47,14 @@ const Page: NextPage = () => {
             });
 
             if (error) {
-                return setError("root", { message: error.message });
+                setError("email", { message: error.message });
+                setError("password", { message: error.message });
+            } else {
+                router.replace("/");
             }
-
-            router.replace("/");
         } catch {
-            return setError("root", { message: "An unexpected error occurred. Please try again." });
+            setError("email", { message: "An unexpected error occurred. Please try again." });
+            setError("password", { message: "An unexpected error occurred. Please try again." });
         } finally {
             setIsSubmitting(false);
         }
@@ -133,8 +136,17 @@ const Page: NextPage = () => {
             </CardContent>
             <CardFooter>
                 <Button form="form-login" size="lg" className="w-full" type="submit" disabled={isSubmitting}>
-                    <LogIn />
-                    {isSubmitting ? "Logging in..." : "Login"}
+                    {isSubmitting ? (
+                        <>
+                            <Spinner data-icon="inline-start" />
+                            Logging in...
+                        </>
+                    ) : (
+                        <>
+                            <LogIn />
+                            Login
+                        </>
+                    )}
                 </Button>
             </CardFooter>
         </Card>
