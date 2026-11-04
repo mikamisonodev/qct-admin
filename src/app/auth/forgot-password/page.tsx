@@ -12,6 +12,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/spinner";
 import authClient from "@/lib/auth";
 
 const forgotPasswordSchema = z.object({
@@ -104,8 +105,17 @@ const Page: NextPage = () => {
                         type="submit"
                         disabled={isSubmitting}
                     >
-                        <Mail />
-                        {isSubmitting ? "Sending..." : "Send reset link"}
+                        {isSubmitting ? (
+                            <>
+                                <Spinner data-icon="inline-start" />
+                                Sending...
+                            </>
+                        ) : (
+                            <>
+                                <Mail />
+                                Send reset link
+                            </>
+                        )}
                     </Button>
                 )}
                 {!isSubmitted && (
