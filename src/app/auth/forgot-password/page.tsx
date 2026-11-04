@@ -29,13 +29,13 @@ const Page: NextPage = () => {
         },
     });
 
-    const onSubmit = async (data: z.infer<typeof forgotPasswordSchema>) => {
+    const onSubmit = async (body: z.infer<typeof forgotPasswordSchema>) => {
         setIsSubmitting(true);
 
         try {
             const { error } = await authClient.requestPasswordReset({
                 redirectTo: `${window.location.origin}/auth/reset-password`,
-                email: data.email,
+                email: body.email,
             });
 
             if (error) {
