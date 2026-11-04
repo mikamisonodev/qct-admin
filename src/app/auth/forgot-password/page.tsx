@@ -52,7 +52,7 @@ const Page: NextPage = () => {
     };
 
     return (
-        <Card className="w-full max-w-sm">
+        <Card className="w-full max-w-sm shadow-lg">
             <CardHeader>
                 <CardTitle>Forgot your password?</CardTitle>
                 <CardDescription>

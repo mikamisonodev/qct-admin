@@ -61,7 +61,7 @@ const Page: NextPage = () => {
     };
 
     return (
-        <Card className="w-full max-w-sm">
+        <Card className="w-full max-w-sm shadow-lg">
             <CardHeader>
                 <CardTitle>Login to your account</CardTitle>
                 <CardDescription>Enter your email below to login to your account</CardDescription>
