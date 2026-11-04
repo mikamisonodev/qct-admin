@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/spinner";
 import authClient from "@/lib/auth";
 
 const resetPasswordSchema = z
@@ -123,8 +124,17 @@ const ResetPasswordForm = () => {
             </CardContent>
             <CardFooter className="flex-col gap-3">
                 <Button form="form-reset-password" size="lg" className="w-full" type="submit" disabled={isSubmitting}>
-                    <KeyRound />
-                    {isSubmitting ? "Resetting..." : "Reset password"}
+                    {isSubmitting ? (
+                        <>
+                            <Spinner data-icon="inline-start" />
+                            Resetting...
+                        </>
+                    ) : (
+                        <>
+                            <KeyRound />
+                            Reset password
+                        </>
+                    )}
                 </Button>
                 <Link className="text-sm underline" href="/auth/login">
                     Back to login
