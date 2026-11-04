@@ -71,7 +71,7 @@ const ResetPasswordForm = () => {
     };
 
     return (
-        <Card className="w-full max-w-sm">
+        <Card className="w-full max-w-sm shadow-lg">
             <CardHeader>
                 <CardTitle>Reset your password</CardTitle>
                 <CardDescription>Enter a new password for your account.</CardDescription>
