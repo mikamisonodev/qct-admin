@@ -4,9 +4,15 @@ import type { Metadata } from "next";
 
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { inter } from "@/configs/font";
+import { siteConfig } from "@/configs/site";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "Hệ Thống Du Lịch Ẩm Thực Quận 4" };
+export const metadata: Metadata = {
+    title: {
+        default: siteConfig.title,
+        template: `${siteConfig.title} - %s`,
+    },
+};
 
 const RootLayout = ({ children }: LayoutProps<"/">) => {
     return (
