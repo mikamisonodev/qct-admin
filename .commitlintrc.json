@@ -1,0 +1,12 @@
+{
+    "extends": ["@commitlint/config-angular"],
+    "rules": {
+        "type-enum": [
+            2,
+            "always",
+            ["build", "chore", "ci", "docs", "feat", "fix", "perf", "refactor", "revert", "style", "test", "sample"]
+        ],
+        "scope-enum": [1, "always", ["common", "core", "sample", "testing", "release"]],
+        "header-max-length": [2, "always", 2048]
+    }
+}
