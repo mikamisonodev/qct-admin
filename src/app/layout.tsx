@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Hệ Thống Du Lịch Ẩm Thực Quận 4" };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+const RootLayout = ({ children }: LayoutProps<"/">) => {
     return (
         <html lang="en" dir="ltr" suppressHydrationWarning>
             <body className={cn("h-full antialiased font-sans", inter.variable)}>
@@ -16,4 +16,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </body>
         </html>
     );
-}
+};
+
+export default RootLayout;
