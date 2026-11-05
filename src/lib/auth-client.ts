@@ -1,13 +1,7 @@
 import { adminClient, multiSessionClient } from "better-auth/client/plugins";
-import { createAccessControl } from "better-auth/plugins/access";
-import { adminAc, defaultStatements, userAc } from "better-auth/plugins/admin/access";
 import { createAuthClient } from "better-auth/react";
 
-const ac = createAccessControl(defaultStatements);
-
-const user = ac.newRole(userAc.statements);
-const poiOwner = ac.newRole(userAc.statements);
-const admin = ac.newRole(adminAc.statements);
+import { ac, admin, poiOwner, user } from "./permissions";
 
 const authClient = createAuthClient({
     plugins: [adminClient({ ac, roles: { admin, user, poiOwner } }), multiSessionClient()],
