@@ -10,10 +10,17 @@ const Page: NextPage = async () => {
     });
 
     if (!session.data) {
-        redirect("/auth/login");
+        return redirect("/auth/login");
     }
 
-    return <h1>Welcome {session.data.user.name}</h1>;
+    switch (session.data.user.role) {
+        case "admin":
+            return redirect("/admin");
+        case "poiOwner":
+            return redirect("/owner");
+        default:
+            return <div>Welcome {session.data.user.name}</div>;
+    }
 };
 
 export default Page;

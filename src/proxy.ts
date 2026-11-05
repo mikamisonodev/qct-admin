@@ -7,13 +7,17 @@ export async function proxy(request: NextRequest) {
         fetchOptions: { headers: request.headers },
     });
 
-    if (!session) {
+    if (!session && !request.url.startsWith("/auth")) {
         return NextResponse.redirect(new URL("/auth/login", request.url));
+    }
+
+    if (session && request.url.startsWith("/auth")) {
+        return NextResponse.redirect(new URL("/", request.url));
     }
 
     return NextResponse.next();
 }
 
 export const config = {
-    matcher: ["/", "/admin/:path*", "/owner/:path*"],
+    matcher: ["/", "/auth/:path*", "/admin/:path*", "/owner/:path*"],
 };
