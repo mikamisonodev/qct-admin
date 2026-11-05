@@ -2,6 +2,7 @@ import type { NextPage } from "next";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
+import { siteConfig } from "@/configs/site";
 import authClient from "@/lib/auth-client";
 
 const Page: NextPage = async () => {
@@ -19,7 +20,7 @@ const Page: NextPage = async () => {
         case "poiOwner":
             return redirect("/owner");
         default:
-            return <div>Welcome {session.data.user.name}</div>;
+            return redirect(siteConfig.userSite);
     }
 };
 
