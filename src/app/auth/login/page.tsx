@@ -50,7 +50,7 @@ const Page: NextPage = () => {
                 setError("email", { message: error.message });
                 setError("password", { message: error.message });
             } else {
-                router.replace("/");
+                router.replace("/dashboard");
             }
         } catch {
             setError("email", { message: "An unexpected error occurred. Please try again." });
