@@ -1,11 +1,11 @@
 import AppSidebar from "@/components/app-sidebar";
-import { SidebarProvider } from "@/components/ui/sidebar";
+import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 
 const Layout = ({ children }: LayoutProps<"/">) => {
     return (
         <SidebarProvider>
             <AppSidebar />
-            <main>{children}</main>
+            <SidebarInset>{children}</SidebarInset>
         </SidebarProvider>
     );
 };

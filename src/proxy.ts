@@ -12,12 +12,12 @@ export async function proxy(request: NextRequest) {
     }
 
     if (session && request.url.startsWith("/auth")) {
-        return NextResponse.redirect(new URL("/", request.url));
+        return NextResponse.redirect(new URL("/dashboard", request.url));
     }
 
     return NextResponse.next();
 }
 
 export const config = {
-    matcher: ["/", "/auth/:path*", "/admin/:path*", "/owner/:path*"],
+    matcher: ["/", "/auth/:path*", "/dashboard/:path*"],
 };
