@@ -15,7 +15,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
-import authClient from "@/lib/auth";
+import authClient from "@/lib/auth-client";
 
 const loginSchema = z.object({
     email: z.email({ message: "Please enter a valid email address." }),
