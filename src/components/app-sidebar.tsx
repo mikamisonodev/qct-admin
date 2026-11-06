@@ -1,19 +1,9 @@
 "use client";
 
 import { ChevronRight, ChevronsUpDown, LogOut, MapPin, Settings, UserCircle } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+import LogoutAlert from "@/components/logout-alert";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
     DropdownMenu,
@@ -40,19 +30,12 @@ import { avatarUrl } from "@/lib/utils";
 const AppSidebar = () => {
     const [logoutAlertOpen, setLogoutAlertOpen] = useState(false);
 
-    const router = useRouter();
     const isMobile = useIsMobile();
     const session = authClient.useSession();
 
     if (!session.data) {
         return <></>;
     }
-
-    const handleLogout = async () => {
-        await authClient.signOut({ callbackURL: "/auth/login" });
-
-        router.push("/auth/login");
-    };
 
     const userAvatarUrl = session.data.user.image
         ? avatarUrl(session.data.user.id, session.data.user.image)
@@ -139,23 +122,7 @@ const AppSidebar = () => {
                         </DropdownMenu>
                     </SidebarMenuItem>
                 </SidebarMenu>
-                <AlertDialog open={logoutAlertOpen} onOpenChange={setLogoutAlertOpen}>
-                    <AlertDialogContent>
-                        <AlertDialogContent>
-                            <AlertDialogHeader>
-                                <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
-                                <AlertDialogDescription>
-                                    This action cannot be undone. This will log you out of the application and you will
-                                    need to log in again to continue using it.
-                                </AlertDialogDescription>
-                            </AlertDialogHeader>
-                            <AlertDialogFooter>
-                                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                <AlertDialogAction onClick={handleLogout}>Logout</AlertDialogAction>
-                            </AlertDialogFooter>
-                        </AlertDialogContent>
-                    </AlertDialogContent>
-                </AlertDialog>
+                <LogoutAlert open={logoutAlertOpen} onOpenChange={setLogoutAlertOpen} />
             </SidebarFooter>
         </Sidebar>
     );
