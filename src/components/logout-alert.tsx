@@ -28,8 +28,8 @@ const LogoutAlert = ({ open, onOpenChange }: { open: boolean; onOpenChange: (ope
                     <AlertDialogHeader>
                         <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
                         <AlertDialogDescription>
-                            This action cannot be undone. This will log you out of the application and you will need to
-                            log in again to continue using it.
+                            This action cannot be undone. This will sign you out of every account on this device and you
+                            will need to log in again to continue using it.
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
