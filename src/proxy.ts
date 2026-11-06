@@ -7,11 +7,11 @@ export async function proxy(request: NextRequest) {
         fetchOptions: { headers: request.headers },
     });
 
-    if (!session && !request.url.startsWith("/auth")) {
+    if (!session.data && !request.nextUrl.pathname.startsWith("/auth")) {
         return NextResponse.redirect(new URL("/auth/login", request.url));
     }
 
-    if (session && request.url.startsWith("/auth")) {
+    if (session.data && request.nextUrl.pathname.startsWith("/auth")) {
         return NextResponse.redirect(new URL("/dashboard", request.url));
     }
 
