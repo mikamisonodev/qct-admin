@@ -1,6 +1,17 @@
 "use client";
 
-import { ChevronRight, ChevronsUpDown, LogOut, MapPin, Settings, UserCircle } from "lucide-react";
+import {
+    Bell,
+    BriefcaseBusiness,
+    ChevronRight,
+    ChevronsUpDown,
+    LogOut,
+    MapIcon,
+    MapPin,
+    Settings,
+    UserCircle,
+} from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 
 import LogoutAlert from "@/components/logout-alert";
@@ -17,6 +28,8 @@ import {
     Sidebar,
     SidebarContent,
     SidebarFooter,
+    SidebarGroup,
+    SidebarGroupLabel,
     SidebarHeader,
     SidebarMenu,
     SidebarMenuButton,
@@ -26,6 +39,64 @@ import { siteConfig } from "@/configs/site";
 import { useIsMobile } from "@/hooks/use-mobile";
 import authClient from "@/lib/auth-client";
 import { avatarUrl } from "@/lib/utils";
+
+const sidebarMenuItems = {
+    poiOwner: [
+        {
+            title: "Management",
+            items: [
+                {
+                    title: "My POIs",
+                    href: "/dashboard/pois",
+                    icon: MapPin,
+                },
+                {
+                    title: "My Menus",
+                    href: "/dashboard/menus",
+                    icon: MapIcon,
+                },
+                {
+                    title: "My Submissions",
+                    href: "/dashboard/submissions",
+                    icon: MapPin,
+                },
+                {
+                    title: "Notification",
+                    href: "/dashboard/notifications",
+                    icon: Bell,
+                },
+            ],
+        },
+    ],
+    admin: [
+        {
+            title: "Content Management",
+            items: [
+                {
+                    title: "Owner Registrations",
+                    href: "/dashboard/owner-registration",
+                    icon: BriefcaseBusiness,
+                },
+                {
+                    title: "POIs Submissions",
+                    href: "/dashboard/submissions",
+                    icon: MapPin,
+                },
+            ],
+        },
+        {
+            title: "Account",
+            items: [
+                {
+                    title: "Users",
+                    href: "/dashboard/users",
+                    icon: UserCircle,
+                },
+            ],
+        },
+    ],
+    user: [],
+};
 
 const AppSidebar = () => {
     const [logoutAlertOpen, setLogoutAlertOpen] = useState(false);
@@ -58,7 +129,23 @@ const AppSidebar = () => {
                     </SidebarMenuItem>
                 </SidebarMenu>
             </SidebarHeader>
-            <SidebarContent></SidebarContent>
+            <SidebarContent>
+                {sidebarMenuItems[session.data.user.role! as keyof typeof sidebarMenuItems].map((item, i) => (
+                    <SidebarGroup key={i}>
+                        <SidebarGroupLabel>{item.title}</SidebarGroupLabel>
+                        <SidebarMenu>
+                            {item.items.map((subItem, j) => (
+                                <SidebarMenuItem key={j}>
+                                    <SidebarMenuButton tooltip={subItem.title} render={<Link href={subItem.href} />}>
+                                        <subItem.icon className="size-4" />
+                                        {subItem.title}
+                                    </SidebarMenuButton>
+                                </SidebarMenuItem>
+                            ))}
+                        </SidebarMenu>
+                    </SidebarGroup>
+                ))}
+            </SidebarContent>
             <SidebarFooter>
                 <SidebarMenu>
                     <SidebarMenuItem>
