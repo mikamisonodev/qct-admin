@@ -1,5 +1,9 @@
+import type { Metadata } from "next";
+
 import AppSidebar from "@/components/app-sidebar";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+
+export const metadata: Metadata = { title: "Dashboard" };
 
 const Layout = ({ children }: LayoutProps<"/">) => {
     return (
