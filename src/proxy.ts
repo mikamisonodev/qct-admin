@@ -7,11 +7,19 @@ export async function proxy(request: NextRequest) {
         fetchOptions: { headers: request.headers },
     });
 
-    if (!session.data && !request.nextUrl.pathname.startsWith("/auth")) {
-        return NextResponse.redirect(new URL("/auth/login", request.url));
-    }
+    const { pathname } = request.nextUrl;
+    const isAuthRoute = pathname === "/auth" || pathname.startsWith("/auth/");
+    const isAddAccountRoute = pathname === "/auth/add-account";
 
-    if (session.data && request.nextUrl.pathname.startsWith("/auth")) {
+    if (!session.data) {
+        // Signed-out users may only browse the auth pages, except for the
+        // add-account page which requires an existing session.
+        if (!isAuthRoute || isAddAccountRoute) {
+            return NextResponse.redirect(new URL("/auth/login", request.url));
+        }
+    } else if (isAuthRoute && !isAddAccountRoute) {
+        // Signed-in users are redirected away from auth pages, but must still
+        // be able to add another account to the current device.
         return NextResponse.redirect(new URL("/dashboard", request.url));
     }
 

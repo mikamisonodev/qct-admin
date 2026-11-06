@@ -1,20 +1,11 @@
 "use client";
 
-import {
-    Bell,
-    BriefcaseBusiness,
-    ChevronRight,
-    ChevronsUpDown,
-    LogOut,
-    MapIcon,
-    MapPin,
-    Settings,
-    UserCircle,
-} from "lucide-react";
+import { ChevronRight, ChevronsUpDown, LogOut, MapPin, Settings, UserCircle } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
 import LogoutAlert from "@/components/logout-alert";
+import SwitchAccountDialog from "@/components/switch-account-dialog";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
     DropdownMenu,
@@ -35,71 +26,16 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from "@/components/ui/sidebar";
+import { navigationByRole } from "@/configs/navigation";
+import type { UserRole } from "@/configs/roles";
 import { siteConfig } from "@/configs/site";
 import { useIsMobile } from "@/hooks/use-mobile";
 import authClient from "@/lib/auth-client";
 import { avatarUrl } from "@/lib/utils";
 
-const sidebarMenuItems = {
-    poiOwner: [
-        {
-            title: "Management",
-            items: [
-                {
-                    title: "My POIs",
-                    href: "/dashboard/pois",
-                    icon: MapPin,
-                },
-                {
-                    title: "My Menus",
-                    href: "/dashboard/menus",
-                    icon: MapIcon,
-                },
-                {
-                    title: "My Submissions",
-                    href: "/dashboard/submissions",
-                    icon: MapPin,
-                },
-                {
-                    title: "Notification",
-                    href: "/dashboard/notifications",
-                    icon: Bell,
-                },
-            ],
-        },
-    ],
-    admin: [
-        {
-            title: "Content Management",
-            items: [
-                {
-                    title: "Owner Registrations",
-                    href: "/dashboard/owner-registration",
-                    icon: BriefcaseBusiness,
-                },
-                {
-                    title: "POIs Submissions",
-                    href: "/dashboard/submissions",
-                    icon: MapPin,
-                },
-            ],
-        },
-        {
-            title: "Account",
-            items: [
-                {
-                    title: "Users",
-                    href: "/dashboard/users",
-                    icon: UserCircle,
-                },
-            ],
-        },
-    ],
-    user: [],
-};
-
 const AppSidebar = () => {
     const [logoutAlertOpen, setLogoutAlertOpen] = useState(false);
+    const [switchAccountOpen, setSwitchAccountOpen] = useState(false);
 
     const isMobile = useIsMobile();
     const session = authClient.useSession();
@@ -107,6 +43,12 @@ const AppSidebar = () => {
     if (!session.data) {
         return <></>;
     }
+
+    const role: UserRole =
+        session.data.user.role && session.data.user.role in navigationByRole
+            ? (session.data.user.role as UserRole)
+            : "user";
+    const navigationGroups = navigationByRole[role];
 
     const userAvatarUrl = session.data.user.image
         ? avatarUrl(session.data.user.id, session.data.user.image)
@@ -130,15 +72,15 @@ const AppSidebar = () => {
                 </SidebarMenu>
             </SidebarHeader>
             <SidebarContent>
-                {sidebarMenuItems[session.data.user.role! as keyof typeof sidebarMenuItems].map((item, i) => (
-                    <SidebarGroup key={i}>
-                        <SidebarGroupLabel>{item.title}</SidebarGroupLabel>
+                {navigationGroups.map(group => (
+                    <SidebarGroup key={group.title}>
+                        <SidebarGroupLabel>{group.title}</SidebarGroupLabel>
                         <SidebarMenu>
-                            {item.items.map((subItem, j) => (
-                                <SidebarMenuItem key={j}>
-                                    <SidebarMenuButton tooltip={subItem.title} render={<Link href={subItem.href} />}>
-                                        <subItem.icon className="size-4" />
-                                        {subItem.title}
+                            {group.items.map(item => (
+                                <SidebarMenuItem key={item.href}>
+                                    <SidebarMenuButton tooltip={item.title} render={<Link href={item.href} />}>
+                                        <item.icon className="size-4" />
+                                        {item.title}
                                     </SidebarMenuButton>
                                 </SidebarMenuItem>
                             ))}
@@ -192,7 +134,7 @@ const AppSidebar = () => {
                                         <Settings />
                                         Settings
                                     </DropdownMenuItem>
-                                    <DropdownMenuItem>
+                                    <DropdownMenuItem onClick={() => setSwitchAccountOpen(true)}>
                                         <UserCircle />
                                         Switch account
                                         <ChevronRight className="ml-auto" />
@@ -209,6 +151,7 @@ const AppSidebar = () => {
                         </DropdownMenu>
                     </SidebarMenuItem>
                 </SidebarMenu>
+                <SwitchAccountDialog open={switchAccountOpen} onOpenChange={setSwitchAccountOpen} />
                 <LogoutAlert open={logoutAlertOpen} onOpenChange={setLogoutAlertOpen} />
             </SidebarFooter>
         </Sidebar>
