@@ -22,13 +22,14 @@ import {
     useUpdateMenu,
 } from "@/hooks/use-menus";
 
-import { CreateMenuDialog, EditMenuDialog, MenuDetailDialog } from "./_components/menu-dialogs";
+import { CreateMenuDialog, EditMenuDialog, MenuDetailDialog, MenuQrDialog } from "./_components/menu-dialogs";
 import MenusTable, { type MenuAction } from "./_components/menus-table";
 
 type DialogState =
     | { type: "create" }
     | { type: "view"; menu: MenuItem }
     | { type: "edit"; menu: MenuItem }
+    | { type: "qr"; menu: MenuItem }
     | { type: "delete"; menu: MenuItem }
     | null;
 
@@ -93,6 +94,9 @@ const Page: NextPage = () => {
                 break;
             case "edit":
                 setDialog({ type: "edit", menu });
+                break;
+            case "qr":
+                setDialog({ type: "qr", menu });
                 break;
             case "delete":
                 setDialog({ type: "delete", menu });
@@ -263,6 +267,8 @@ const Page: NextPage = () => {
             )}
 
             {dialog?.type === "view" && <MenuDetailDialog menu={dialog.menu} onClose={closeDialog} />}
+
+            {dialog?.type === "qr" && <MenuQrDialog menu={dialog.menu} onClose={closeDialog} />}
 
             {dialog?.type === "delete" && (
                 <ConfirmActionDialog

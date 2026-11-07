@@ -1,6 +1,6 @@
 "use client";
 
-import { Eye, MapIcon, MapPin, MoreHorizontal, Pencil, Trash2, UtensilsCrossed } from "lucide-react";
+import { Eye, MapIcon, MapPin, MoreHorizontal, Pencil, QrCode, Trash2, UtensilsCrossed } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -19,7 +19,7 @@ import { formatDate, menuImageUrl } from "@/lib/utils";
 
 import { TranslationStatusBadge } from "./menu-dialogs";
 
-export type MenuAction = "view" | "edit" | "delete";
+export type MenuAction = "view" | "edit" | "qr" | "delete";
 
 type MenusTableProps = {
     menus: MenuItem[];
@@ -169,6 +169,10 @@ const MenusTable = ({ menus, isLoading, translationEvents, onAction }: MenusTabl
                                             <DropdownMenuItem onClick={() => onAction("edit", menu)}>
                                                 <Pencil />
                                                 Edit menu
+                                            </DropdownMenuItem>
+                                            <DropdownMenuItem onClick={() => onAction("qr", menu)}>
+                                                <QrCode />
+                                                Generate QR
                                             </DropdownMenuItem>
                                             <DropdownMenuSeparator />
                                             <DropdownMenuItem

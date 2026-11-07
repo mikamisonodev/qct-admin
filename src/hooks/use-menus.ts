@@ -90,7 +90,7 @@ export const useMenuById = (id: string | null) => {
     return useQuery({
         queryKey: menuDetailQueryKey(id ?? ""),
         queryFn: async (): Promise<MenuDetail> => {
-            const response = await request.get<MenuDetail>(`/menu/${id}`);
+            const response = await request.get<MenuDetail>(`/owner/menu/${id}`);
             if (!response.data || typeof response.data !== "object" || !("id" in response.data)) {
                 throw new Error("Invalid menu detail response");
             }

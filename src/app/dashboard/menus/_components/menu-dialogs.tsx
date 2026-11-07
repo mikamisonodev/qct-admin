@@ -4,16 +4,19 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import {
     CheckCircle2,
     Clock,
+    Download,
     Globe,
     ImagePlus,
     MapPin,
     Plus,
+    QrCode,
     Radio,
     Save,
     UtensilsCrossed,
     XCircle,
 } from "lucide-react";
-import { useState } from "react";
+import { QRCodeCanvas, QRCodeSVG } from "qrcode.react";
+import { useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 
@@ -470,6 +473,88 @@ export const MenuDetailDialog = ({ menu, onClose }: MenuDetailDialogProps) => {
                 <DialogFooter>
                     <Button variant="outline" onClick={onClose}>
                         Close
+                    </Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+    );
+};
+
+const QR_EXPORT_SIZE = 1024;
+const QR_EXPORT_BORDER = 128;
+
+type MenuQrDialogProps = {
+    menu: MenuItem;
+    onClose: () => void;
+};
+
+export const MenuQrDialog = ({ menu, onClose }: MenuQrDialogProps) => {
+    const exportCanvasRef = useRef<HTMLCanvasElement>(null);
+    const qrValue = `${process.env.NEXT_PUBLIC_APP_URL}?menuId=${menu.id}`;
+
+    const handleSave = () => {
+        const qrCanvas = exportCanvasRef.current;
+        if (!qrCanvas) return;
+
+        const canvas = document.createElement("canvas");
+        canvas.width = QR_EXPORT_SIZE + QR_EXPORT_BORDER * 2;
+        canvas.height = QR_EXPORT_SIZE + QR_EXPORT_BORDER * 2;
+
+        const context = canvas.getContext("2d");
+        if (!context) return;
+
+        // Thick white border around the QR code so it scans reliably on any background.
+        context.fillStyle = "#ffffff";
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        context.imageSmoothingEnabled = false;
+        context.drawImage(qrCanvas, QR_EXPORT_BORDER, QR_EXPORT_BORDER, QR_EXPORT_SIZE, QR_EXPORT_SIZE);
+
+        const safeName =
+            menu.name
+                .trim()
+                .replace(/[^\w-]+/g, "-")
+                .replace(/^-+|-+$/g, "") || "menu";
+        const link = document.createElement("a");
+        link.href = canvas.toDataURL("image/png");
+        link.download = `${safeName}-qr.png`;
+        link.click();
+    };
+
+    return (
+        <Dialog open onOpenChange={open => !open && onClose()}>
+            <DialogContent className="sm:max-w-sm">
+                <DialogHeader>
+                    <DialogTitle className="flex items-center gap-2">
+                        <QrCode className="size-4 text-primary" />
+                        Menu QR code
+                    </DialogTitle>
+                    <DialogDescription>Visitors can scan this code to open {menu.name}.</DialogDescription>
+                </DialogHeader>
+
+                <div className="flex flex-col items-center gap-3">
+                    <div className="rounded-lg border bg-white p-6">
+                        <QRCodeSVG value={qrValue} size={224} level="M" bgColor="#ffffff" fgColor="#000000" />
+                    </div>
+                    <span className="max-w-full text-center text-xs break-all text-muted-foreground">{qrValue}</span>
+                    {/* High-resolution canvas used only for exporting the image. */}
+                    <QRCodeCanvas
+                        ref={exportCanvasRef}
+                        value={qrValue}
+                        size={QR_EXPORT_SIZE}
+                        level="M"
+                        bgColor="#ffffff"
+                        fgColor="#000000"
+                        className="hidden"
+                    />
+                </div>
+
+                <DialogFooter>
+                    <Button variant="outline" onClick={onClose}>
+                        Close
+                    </Button>
+                    <Button onClick={handleSave}>
+                        <Download />
+                        Save as image
                     </Button>
                 </DialogFooter>
             </DialogContent>
