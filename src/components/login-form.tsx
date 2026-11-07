@@ -169,10 +169,17 @@ const LoginForm = ({ mode = "sign-in" }: LoginFormProps) => {
                         </>
                     )}
                 </Button>
-                {isAddingAccount && (
+                {isAddingAccount ? (
                     <Link className="text-sm underline" href="/dashboard">
                         Back to dashboard
                     </Link>
+                ) : (
+                    <div className="text-center text-sm text-muted-foreground">
+                        Don&apos;t have an account?{" "}
+                        <Link className="text-foreground underline" href="/auth/register">
+                            Register
+                        </Link>
+                    </div>
                 )}
             </CardFooter>
         </Card>
