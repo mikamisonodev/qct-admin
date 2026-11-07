@@ -37,7 +37,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { useOwnerMenus } from "@/hooks/use-menus";
-import { type CreatePoiInput, type PoiItem, type UpdatePoiInput, usePoiById } from "@/hooks/use-pois";
+import { type CreatePoiInput, type PoiItem, type UpdatePoiInput, useOwnerPoiById } from "@/hooks/use-pois";
 import { cn, formatDateTime, poiAudioUrl, poiImageUrl } from "@/lib/utils";
 
 export const poiSchema = z.object({
@@ -579,7 +579,7 @@ export const PoiDetailDialog = ({
     onRequestActivation,
     isRequestingActivation,
 }: PoiDetailDialogProps) => {
-    const detailQuery = usePoiById(poi.id);
+    const detailQuery = useOwnerPoiById(poi.id);
     const data = detailQuery.data ?? poi;
     const canRequestActivation = !data.isActive && !data.activationRequest && Boolean(onRequestActivation);
 
@@ -599,8 +599,8 @@ export const PoiDetailDialog = ({
                 <div className="flex flex-col gap-4 text-sm">
                     {data.images && data.images.length > 0 && (
                         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                            {data.images.map(hash => (
-                                <div key={hash} className="overflow-hidden rounded-lg border bg-muted/30">
+                            {data.images.map((hash, i) => (
+                                <div key={i} className="overflow-hidden rounded-lg border bg-muted/30">
                                     {/* eslint-disable-next-line @next/next/no-img-element */}
                                     <img src={poiImageUrl(hash)} alt={data.name} className="h-28 w-full object-cover" />
                                 </div>
