@@ -19,7 +19,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Separator } from "@/components/ui/separator";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
-import { useOwnerPois, usePoiById } from "@/hooks/use-pois";
+import { useOwnerPoiById, useOwnerPois, usePoiById } from "@/hooks/use-pois";
 import { type PoiSubmission, type SubmissionStatus, useSubmissionById } from "@/hooks/use-submissions";
 import { avatarUrl, poiImageUrl } from "@/lib/utils";
 
@@ -147,7 +147,9 @@ export const SubmissionDetailDialog = ({
     const detailQuery = useSubmissionById(submission.id);
     const data = detailQuery.data ?? submission;
     const owner = submission.owner ?? data.owner;
-    const poiDetailQuery = usePoiById(data.poi.id);
+    const adminPoiDetailQuery = usePoiById(isAdmin ? data.poi.id : null, isAdmin ? owner?.id : null);
+    const ownerPoiDetailQuery = useOwnerPoiById(isAdmin ? null : data.poi.id);
+    const poiDetailQuery = isAdmin ? adminPoiDetailQuery : ownerPoiDetailQuery;
     const poiDetail = poiDetailQuery.data;
     const ownerAvatar = owner?.image ? avatarUrl(owner.id, String(owner.image)) : undefined;
 

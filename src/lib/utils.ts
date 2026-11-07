@@ -9,7 +9,7 @@ export const poiImageUrl = (hash: string) => {
 };
 
 export const poiAudioUrl = (poiId: string, language: string) => {
-    return `${process.env.NEXT_PUBLIC_STATIC_URL}/poi/${poiId}/audio/${language}.mp3`;
+    return `${process.env.NEXT_PUBLIC_STATIC_URL}/poi/${poiId}/${language}.mp3`;
 };
 
 export const menuImageUrl = (hash: string) => {

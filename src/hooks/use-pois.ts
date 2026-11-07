@@ -95,6 +95,8 @@ export const ownerPoisQueryKey = (params: PoisParams) => [...poisKey, "owner", p
 
 export const poiDetailQueryKey = (id: string) => [...poisKey, "detail", id] as const;
 
+export const ownerPoiDetailQueryKey = (id: string) => [...poisKey, "owner-detail", id] as const;
+
 export const useOwnerPois = (params: PoisParams = {}) => {
     const { limit = 10, offset = 0, enabled = true } = params;
 
@@ -112,11 +114,31 @@ export const useOwnerPois = (params: PoisParams = {}) => {
     });
 };
 
-export const usePoiById = (id: string | null) => {
+/**
+ * Fetch POI details via `GET /poi/{id}`.
+ * By default only active POIs are returned. Admins may pass `ownerId`
+ * to retrieve an inactive POI belonging to that owner.
+ */
+export const usePoiById = (id: string | null, ownerId?: string | null) => {
     return useQuery({
-        queryKey: poiDetailQueryKey(id ?? ""),
+        queryKey: [...poiDetailQueryKey(id ?? ""), ownerId ?? null] as const,
         queryFn: async (): Promise<PoiDetail> => {
-            const response = await request.get<PoiDetail>(`/poi/${id}`);
+            const response = await request.get<PoiDetail>(`/poi/${id}`, {
+                params: ownerId ? { ownerId } : undefined,
+            });
+
+            return response.data;
+        },
+        enabled: Boolean(id),
+        retry: false,
+    });
+};
+
+export const useOwnerPoiById = (id: string | null) => {
+    return useQuery({
+        queryKey: ownerPoiDetailQueryKey(id ?? ""),
+        queryFn: async (): Promise<PoiDetail> => {
+            const response = await request.get<PoiDetail>(`/owner/poi/${id}`);
 
             return response.data;
         },
@@ -234,6 +256,7 @@ export const useUpdatePoi = () => {
         onSuccess: (_, variables) => {
             queryClient.invalidateQueries({ queryKey: poisKey });
             queryClient.invalidateQueries({ queryKey: poiDetailQueryKey(variables.id) });
+            queryClient.invalidateQueries({ queryKey: ownerPoiDetailQueryKey(variables.id) });
             toast.add({
                 type: "success",
                 title: "POI updated",
