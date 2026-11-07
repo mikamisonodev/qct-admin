@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import LogoutAlert from "@/components/logout-alert";
+import SettingsDialog from "@/components/settings-dialog";
 import SwitchAccountDialog from "@/components/switch-account-dialog";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -35,6 +36,7 @@ import { avatarUrl } from "@/lib/utils";
 
 const AppSidebar = () => {
     const [logoutAlertOpen, setLogoutAlertOpen] = useState(false);
+    const [settingsOpen, setSettingsOpen] = useState(false);
     const [switchAccountOpen, setSwitchAccountOpen] = useState(false);
 
     const isMobile = useIsMobile();
@@ -96,7 +98,7 @@ const AppSidebar = () => {
                                 className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
                                 render={<SidebarMenuButton size="lg" />}
                             >
-                                <Avatar className="h-8 w-8 rounded-lg">
+                                <Avatar key={userAvatarUrl ?? "fallback"} className="h-8 w-8 rounded-lg">
                                     <AvatarImage alt={session.data.user.name} src={userAvatarUrl} />
                                     <AvatarFallback className="rounded-lg">
                                         {session.data.user.name[0].toUpperCase()}
@@ -116,7 +118,7 @@ const AppSidebar = () => {
                             >
                                 <DropdownMenuGroup className="p-0 font-normal">
                                     <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
-                                        <Avatar className="h-8 w-8 rounded-lg">
+                                        <Avatar key={userAvatarUrl ?? "fallback"} className="h-8 w-8 rounded-lg">
                                             <AvatarImage alt={session.data.user.name} src={userAvatarUrl} />
                                             <AvatarFallback className="rounded-lg">
                                                 {session.data.user.name[0].toUpperCase()}
@@ -130,7 +132,7 @@ const AppSidebar = () => {
                                 </DropdownMenuGroup>
                                 <DropdownMenuSeparator />
                                 <DropdownMenuGroup>
-                                    <DropdownMenuItem>
+                                    <DropdownMenuItem onClick={() => setSettingsOpen(true)}>
                                         <Settings />
                                         Settings
                                     </DropdownMenuItem>
@@ -151,6 +153,7 @@ const AppSidebar = () => {
                         </DropdownMenu>
                     </SidebarMenuItem>
                 </SidebarMenu>
+                <SettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} />
                 <SwitchAccountDialog open={switchAccountOpen} onOpenChange={setSwitchAccountOpen} />
                 <LogoutAlert open={logoutAlertOpen} onOpenChange={setLogoutAlertOpen} />
             </SidebarFooter>

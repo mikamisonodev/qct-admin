@@ -23,6 +23,10 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/AvatarResponseDto"
+        "400":
+          description: Invalid file format or file size exceeds 5MB
+        "401":
+          description: Unauthorized
       security:
         - better-auth.session_token: []
       summary: Update the current user's avatar
@@ -33,7 +37,11 @@ paths:
       parameters: []
       responses:
         "204":
-          description: ""
+          description: Avatar deleted successfully
+        "400":
+          description: User does not have an avatar to delete
+        "401":
+          description: Unauthorized
       security:
         - better-auth.session_token: []
       summary: Delete the current user's avatar
@@ -87,12 +95,18 @@ paths:
                         type: string
                         format: binary
       responses:
-        "200":
-          description: ""
+        "201":
+          description: Point of interest created successfully
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/PoiResponseDto"
+        "400":
+          description: Invalid input data or image format
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden - requires POIOwner role
       security:
         - better-auth.session_token: []
       summary: Create a point of interest
@@ -150,6 +164,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/PoiResponseDto"
+        "400":
+          description: Invalid input data or image format
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden - requires POIOwner role
         "404":
           description: POI not found
       security:
@@ -173,6 +193,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/PoiResponseDto"
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden - requires POIOwner role
+        "404":
+          description: POI not found
       security:
         - better-auth.session_token: []
       summary: Delete a point of interest
@@ -190,15 +216,17 @@ paths:
             type: string
       responses:
         "200":
-          description: ""
+          description: Activation request created
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  id:
-                    type: string
-                    format: uuid
+                $ref: "#/components/schemas/IdResponseDto"
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden - requires POIOwner role
+        "404":
+          description: POI not found or activation already requested
       security:
         - better-auth.session_token: []
       summary: Request POI activation
@@ -215,6 +243,10 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/PoiTranslationEventResponseDto"
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden - requires POIOwner role
       security:
         - better-auth.session_token: []
       summary: Stream POI translation progress
@@ -266,12 +298,18 @@ paths:
                       type: string
                       format: binary
       responses:
-        "200":
-          description: ""
+        "201":
+          description: Menu created successfully
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/MenuResponseDto"
+        "400":
+          description: Invalid input data or image format
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden - requires POIOwner role
       security:
         - better-auth.session_token: []
       summary: Create a menu
@@ -327,6 +365,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/MenuResponseDto"
+        "400":
+          description: Invalid input data or image format
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden - requires POIOwner role
         "404":
           description: Menu not found
       security:
@@ -350,6 +394,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/MenuResponseDto"
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden - requires POIOwner role
+        "404":
+          description: Menu not found
       security:
         - better-auth.session_token: []
       summary: Delete a menu
@@ -366,6 +416,10 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/MenuTranslationEventResponseDto"
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden - requires POIOwner role
       security:
         - better-auth.session_token: []
       summary: Stream menu translation progress
@@ -379,6 +433,7 @@ paths:
           required: true
           in: path
           schema:
+            format: uuid
             type: string
       responses:
         "200":
@@ -387,7 +442,31 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/RoomEventResponseDto"
+        "404":
+          description: Menu not found
       summary: Join menu room
+      tags:
+        - Menu
+  /menu/{id}/room/joined:
+    get:
+      operationId: MenuController_getRoomJoinedCount
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            format: uuid
+            type: string
+      responses:
+        "200":
+          description: Menu room joined count
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RoomEventResponseDto"
+        "404":
+          description: Menu not found
+      summary: Get menu room joined count
       tags:
         - Menu
   /owner/poi:
@@ -398,12 +477,14 @@ paths:
           required: false
           in: query
           schema:
+            minimum: 1
             example: 10
             type: number
         - name: offset
           required: false
           in: query
           schema:
+            minimum: 0
             example: 0
             type: number
       responses:
@@ -415,6 +496,10 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/PoiResponseDto"
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden - requires POIOwner role
       security:
         - better-auth.session_token: []
       summary: List the current owner's POIs
@@ -428,12 +513,14 @@ paths:
           required: false
           in: query
           schema:
+            minimum: 1
             example: 10
             type: number
         - name: offset
           required: false
           in: query
           schema:
+            minimum: 0
             example: 0
             type: number
       responses:
@@ -445,6 +532,10 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/MenuResponseDto"
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden - requires POIOwner role
       security:
         - better-auth.session_token: []
       summary: List the current owner's menus
@@ -458,12 +549,14 @@ paths:
           required: false
           in: query
           schema:
+            minimum: 1
             example: 10
             type: number
         - name: offset
           required: false
           in: query
           schema:
+            minimum: 0
             example: 0
             type: number
         - name: status
@@ -475,15 +568,22 @@ paths:
               - pending
               - approved
               - rejected
+            example: pending
       responses:
         "200":
-          description: ""
+          description: List of owner registrations
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/AdminRegistrationResponseDto"
+                anyOf:
+                  - type: array
+                    items:
+                      $ref: "#/components/schemas/AdminRegistrationResponseDto"
+                  - type: array
+                    items:
+                      $ref: "#/components/schemas/RegistrationResponseDto"
+        "401":
+          description: Unauthorized
       security:
         - better-auth.session_token: []
       summary: List owner registrations
@@ -499,12 +599,16 @@ paths:
             schema:
               $ref: "#/components/schemas/RegistrationDto"
       responses:
-        "200":
-          description: ""
+        "201":
+          description: Owner registration created successfully
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/RegistrationResponseDto"
+        "400":
+          description: Invalid input data
+        "401":
+          description: Unauthorized
       security:
         - better-auth.session_token: []
       summary: Create an owner registration
@@ -522,11 +626,15 @@ paths:
             type: string
       responses:
         "200":
-          description: ""
+          description: Owner registration details
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/RegistrationResponseDto"
+                anyOf:
+                  - $ref: "#/components/schemas/AdminRegistrationResponseDto"
+                  - $ref: "#/components/schemas/RegistrationResponseDto"
+        "401":
+          description: Unauthorized
         "404":
           description: Registration not found
       security:
@@ -552,11 +660,19 @@ paths:
               $ref: "#/components/schemas/AdminNoteDto"
       responses:
         "200":
-          description: ""
+          description: Registration approved successfully
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/RegistrationResponseDto"
+        "400":
+          description: Invalid input data
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden - requires Admin role
+        "404":
+          description: Registration not found
       security:
         - better-auth.session_token: []
       summary: Approve an owner registration
@@ -580,11 +696,19 @@ paths:
               $ref: "#/components/schemas/AdminNoteDto"
       responses:
         "200":
-          description: ""
+          description: Registration rejected successfully
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/RegistrationResponseDto"
+        "400":
+          description: Invalid input data
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden - requires Admin role
+        "404":
+          description: Registration not found
       security:
         - better-auth.session_token: []
       summary: Reject an owner registration
@@ -598,12 +722,14 @@ paths:
           required: false
           in: query
           schema:
+            minimum: 1
             example: 10
             type: number
         - name: offset
           required: false
           in: query
           schema:
+            minimum: 0
             example: 0
             type: number
       responses:
@@ -615,6 +741,10 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/NotificationResponseDto"
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden - requires POIOwner role
       security:
         - better-auth.session_token: []
       summary: List owner notifications
@@ -626,11 +756,15 @@ paths:
       parameters: []
       responses:
         "200":
-          description: ""
+          description: Number of notifications marked as read
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/CountResponseDto"
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden - requires POIOwner role
       security:
         - better-auth.session_token: []
       summary: Mark all notifications as read
@@ -648,11 +782,17 @@ paths:
             type: string
       responses:
         "200":
-          description: Server-sent notification events
+          description: Notification marked as read
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/NotificationResponseDto"
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden - requires POIOwner role
+        "404":
+          description: Notification not found
       security:
         - better-auth.session_token: []
       summary: Mark one notification as read
@@ -664,11 +804,15 @@ paths:
       parameters: []
       responses:
         "200":
-          description: ""
+          description: Server-sent notification events
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/NotificationResponseDto"
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden - requires POIOwner role
       security:
         - better-auth.session_token: []
       summary: Stream owner notifications
@@ -682,12 +826,14 @@ paths:
           required: false
           in: query
           schema:
+            minimum: 1
             example: 10
             type: number
         - name: offset
           required: false
           in: query
           schema:
+            minimum: 0
             example: 0
             type: number
         - name: status
@@ -699,15 +845,24 @@ paths:
               - pending
               - approved
               - rejected
+            example: pending
       responses:
         "200":
-          description: ""
+          description: List of POI activation submissions
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/AdminSubmissionResponseDto"
+                anyOf:
+                  - type: array
+                    items:
+                      $ref: "#/components/schemas/AdminSubmissionResponseDto"
+                  - type: array
+                    items:
+                      $ref: "#/components/schemas/SubmissionResponseDto"
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden - requires POIOwner or Admin role
       security:
         - better-auth.session_token: []
       summary: List POI activation submissions
@@ -725,11 +880,17 @@ paths:
             type: string
       responses:
         "200":
-          description: ""
+          description: POI activation submission details
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/SubmissionResponseDto"
+                anyOf:
+                  - $ref: "#/components/schemas/AdminSubmissionResponseDto"
+                  - $ref: "#/components/schemas/SubmissionResponseDto"
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden - requires POIOwner or Admin role
         "404":
           description: Submission not found
       security:
@@ -755,7 +916,15 @@ paths:
               $ref: "#/components/schemas/AdminNoteDto"
       responses:
         "204":
-          description: Submission approved
+          description: Submission approved successfully
+        "400":
+          description: Invalid input data
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden - requires Admin role
+        "404":
+          description: Submission not found
       security:
         - better-auth.session_token: []
       summary: Approve a POI activation submission
@@ -779,7 +948,15 @@ paths:
               $ref: "#/components/schemas/AdminNoteDto"
       responses:
         "204":
-          description: Submission rejected
+          description: Submission rejected successfully
+        "400":
+          description: Invalid input data
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden - requires Admin role
+        "404":
+          description: Submission not found
       security:
         - better-auth.session_token: []
       summary: Reject a POI activation submission
@@ -842,8 +1019,10 @@ components:
           format: uuid
         name:
           type: string
+          example: Banh Xeo Ba Hai
         address:
           type: string
+          example: 123 Nguyen Tat Thanh, District 4
         visitCount:
           type: number
           example: 0
@@ -852,32 +1031,55 @@ components:
         - name
         - address
         - visitCount
+    PoiLocationDto:
+      type: object
+      properties:
+        x:
+          type: number
+          example: 106.7
+          description: Longitude
+        y:
+          type: number
+          example: 10.76
+          description: Latitude
+      required:
+        - x
+        - y
     PoiResponseDto:
       type: object
       properties:
         id:
           type: string
           format: uuid
+        ownerId:
+          type: string
+          example: usr_123
         name:
           type: string
+          example: Ben Nghe Wharf
         description:
           type: string
+          example: A local cultural attraction.
+        menuId:
+          type: object
+          format: uuid
+          nullable: true
+        menu:
+          nullable: true
+          type: object
+          allOf:
+            - $ref: "#/components/schemas/MenuSummaryResponseDto"
         images:
           example:
             - image-hash
           type: array
           items:
             type: string
-        menu:
-          $ref: "#/components/schemas/MenuSummaryResponseDto"
         visitCount:
           type: number
           example: 0
         location:
-          type: object
-          example:
-            x: 106.7
-            y: 10.76
+          $ref: "#/components/schemas/PoiLocationDto"
         geofenceRadius:
           type: number
           example: 30
@@ -891,10 +1093,13 @@ components:
             - completed
             - waiting
             - failed
+          example: waiting
         activationRequest:
           type: boolean
+          example: false
         isActive:
           type: boolean
+          example: true
         createdAt:
           type: string
           format: date-time
@@ -905,7 +1110,6 @@ components:
         - id
         - name
         - images
-        - menu
         - visitCount
         - location
         - geofenceRadius
@@ -924,9 +1128,11 @@ components:
           example: vi
         description:
           type: string
+          example: A local cultural attraction.
         audioPath:
           type: object
           nullable: true
+          example: poi/uuid/vi.mp3
         listenCount:
           type: number
           example: 0
@@ -944,26 +1150,35 @@ components:
         id:
           type: string
           format: uuid
+        ownerId:
+          type: string
+          example: usr_123
         name:
           type: string
+          example: Ben Nghe Wharf
         description:
           type: string
+          example: A local cultural attraction.
+        menuId:
+          type: object
+          format: uuid
+          nullable: true
+        menu:
+          nullable: true
+          type: object
+          allOf:
+            - $ref: "#/components/schemas/MenuSummaryResponseDto"
         images:
           example:
             - image-hash
           type: array
           items:
             type: string
-        menu:
-          $ref: "#/components/schemas/MenuSummaryResponseDto"
         visitCount:
           type: number
           example: 0
         location:
-          type: object
-          example:
-            x: 106.7
-            y: 10.76
+          $ref: "#/components/schemas/PoiLocationDto"
         geofenceRadius:
           type: number
           example: 30
@@ -977,10 +1192,13 @@ components:
             - completed
             - waiting
             - failed
+          example: waiting
         activationRequest:
           type: boolean
+          example: false
         isActive:
           type: boolean
+          example: true
         createdAt:
           type: string
           format: date-time
@@ -995,12 +1213,19 @@ components:
         - id
         - name
         - images
-        - menu
         - visitCount
         - location
         - geofenceRadius
         - audioPriority
         - localizations
+    IdResponseDto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+      required:
+        - id
     PoiTranslationEventResponseDto:
       type: object
       properties:
@@ -1011,12 +1236,15 @@ components:
             - progress
             - completed
             - failed
+          example: progress
         progress:
           type: number
           minimum: 0
           maximum: 100
+          example: 50
         doneTranslationLanguage:
           type: string
+          example: en
         poiId:
           type: string
           format: uuid
@@ -1029,15 +1257,22 @@ components:
         id:
           type: string
           format: uuid
+        ownerId:
+          type: string
+          example: usr_123
         name:
           type: string
+          example: Banh Xeo Ba Hai
         address:
           type: string
+          example: 123 Nguyen Tat Thanh, District 4
         description:
           type: string
+          example: A traditional Vietnamese restaurant.
         image:
           type: object
           nullable: true
+          example: menu-image-hash
         visitCount:
           type: number
           example: 0
@@ -1048,6 +1283,7 @@ components:
             - completed
             - waiting
             - failed
+          example: waiting
         createdAt:
           type: string
           format: date-time
@@ -1059,6 +1295,24 @@ components:
         - name
         - address
         - visitCount
+    MenuLocalizationResponseDto:
+      type: object
+      properties:
+        language:
+          type: string
+          enum:
+            - vi
+            - en
+            - ja
+            - ko
+            - zh-CN
+          example: vi
+        description:
+          type: string
+          example: A traditional Vietnamese restaurant.
+      required:
+        - language
+        - description
     PoiSummaryResponseDto:
       type: object
       properties:
@@ -1067,16 +1321,16 @@ components:
           format: uuid
         name:
           type: string
-        listenCount:
+          example: Ben Nghe Wharf
+        visitCount:
           type: number
           example: 0
-        visitCount:
+        listenCount:
           type: number
           example: 0
       required:
         - id
         - name
-        - listenCount
         - visitCount
     MenuDetailResponseDto:
       type: object
@@ -1084,15 +1338,22 @@ components:
         id:
           type: string
           format: uuid
+        ownerId:
+          type: string
+          example: usr_123
         name:
           type: string
+          example: Banh Xeo Ba Hai
         address:
           type: string
+          example: 123 Nguyen Tat Thanh, District 4
         description:
           type: string
+          example: A traditional Vietnamese restaurant.
         image:
           type: object
           nullable: true
+          example: menu-image-hash
         visitCount:
           type: number
           example: 0
@@ -1103,6 +1364,7 @@ components:
             - completed
             - waiting
             - failed
+          example: waiting
         createdAt:
           type: string
           format: date-time
@@ -1112,7 +1374,7 @@ components:
         localizations:
           type: array
           items:
-            type: object
+            $ref: "#/components/schemas/MenuLocalizationResponseDto"
         pois:
           type: array
           items:
@@ -1134,12 +1396,15 @@ components:
             - progress
             - completed
             - failed
+          example: progress
         progress:
           type: number
           minimum: 0
           maximum: 100
+          example: 50
         doneTranslationLanguage:
           type: string
+          example: en
         menuId:
           type: string
           format: uuid
@@ -1154,16 +1419,55 @@ components:
           example: 1
       required:
         - joinedCount
+    RegistrationResponseDto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum:
+            - pending
+            - approved
+            - rejected
+          example: pending
+        businessName:
+          type: string
+          example: Ba Sau Restaurant
+        businessAddress:
+          type: string
+          example: 123 Ton Dan, District 4
+        businessPhone:
+          type: string
+          example: "+84901234567"
+        adminNote:
+          type: object
+          nullable: true
+          example: Approved after review.
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - status
+        - businessName
+        - businessAddress
+        - businessPhone
+        - createdAt
     OwnerSummaryResponseDto:
       type: object
       properties:
         id:
           type: string
+          example: usr_123
         name:
           type: string
+          example: Nguyen Van A
         image:
           type: object
           nullable: true
+          example: avatar-hash
       required:
         - id
         - name
@@ -1179,15 +1483,20 @@ components:
             - pending
             - approved
             - rejected
+          example: pending
         businessName:
           type: string
+          example: Ba Sau Restaurant
         businessAddress:
           type: string
+          example: 123 Ton Dan, District 4
         businessPhone:
           type: string
+          example: "+84901234567"
         adminNote:
           type: object
           nullable: true
+          example: Approved after review.
         createdAt:
           type: string
           format: date-time
@@ -1201,37 +1510,6 @@ components:
         - businessPhone
         - createdAt
         - owner
-    RegistrationResponseDto:
-      type: object
-      properties:
-        id:
-          type: string
-          format: uuid
-        status:
-          type: string
-          enum:
-            - pending
-            - approved
-            - rejected
-        businessName:
-          type: string
-        businessAddress:
-          type: string
-        businessPhone:
-          type: string
-        adminNote:
-          type: object
-          nullable: true
-        createdAt:
-          type: string
-          format: date-time
-      required:
-        - id
-        - status
-        - businessName
-        - businessAddress
-        - businessPhone
-        - createdAt
     RegistrationDto:
       type: object
       properties:
@@ -1262,14 +1540,17 @@ components:
           format: uuid
         message:
           type: string
+          example: Your submission has been approved
         adminNote:
           type: object
           nullable: true
+          example: Approved after review.
         submissionId:
           type: string
           format: uuid
         isRead:
           type: boolean
+          example: false
         createdAt:
           type: string
           format: date-time
@@ -1287,30 +1568,18 @@ components:
           example: 1
       required:
         - count
-    AdminSubmissionResponseDto:
+    PoiBriefResponseDto:
       type: object
       properties:
         id:
           type: string
           format: uuid
-        status:
+        name:
           type: string
-          enum:
-            - pending
-            - approved
-            - rejected
-        adminNote:
-          type: object
-          nullable: true
-        poi:
-          $ref: "#/components/schemas/PoiSummaryResponseDto"
-        owner:
-          $ref: "#/components/schemas/OwnerSummaryResponseDto"
+          example: Ben Nghe Wharf
       required:
         - id
-        - status
-        - poi
-        - owner
+        - name
     SubmissionResponseDto:
       type: object
       properties:
@@ -1323,15 +1592,43 @@ components:
             - pending
             - approved
             - rejected
+          example: pending
         adminNote:
           type: object
           nullable: true
+          example: Approved after review.
         poi:
-          $ref: "#/components/schemas/PoiSummaryResponseDto"
+          $ref: "#/components/schemas/PoiBriefResponseDto"
       required:
         - id
         - status
         - poi
+    AdminSubmissionResponseDto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum:
+            - pending
+            - approved
+            - rejected
+          example: pending
+        adminNote:
+          type: object
+          nullable: true
+          example: Approved after review.
+        poi:
+          $ref: "#/components/schemas/PoiBriefResponseDto"
+        owner:
+          $ref: "#/components/schemas/OwnerSummaryResponseDto"
+      required:
+        - id
+        - status
+        - poi
+        - owner
     HealthResponseDto:
       type: object
       properties:
