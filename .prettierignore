@@ -3,3 +3,4 @@ bun.lock
 .github
 .next
 api-reference.yaml
+public
