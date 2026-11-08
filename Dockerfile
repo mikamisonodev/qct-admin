@@ -13,7 +13,7 @@ RUN --mount=type=cache,id=bun,target=/root/.bun/install/cache bun install --froz
 ENV NEXT_TELEMETRY_DISABLED=1
 
 ARG API_BASE_URL="https://api.misonomika.dev"
-ARG STATIC_URL="https://media.misonomika.dev"
+ARG STATIC_URL="https://media.misonomika.dev/qct"
 ARG APP_URL="https://qct.misonomika.dev"
 ENV NEXT_PUBLIC_API_BASE_URL=${API_BASE_URL}
 ENV NEXT_PUBLIC_STATIC_URL=${STATIC_URL}
