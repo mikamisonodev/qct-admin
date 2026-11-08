@@ -12,8 +12,12 @@ RUN --mount=type=cache,id=bun,target=/root/.bun/install/cache bun install --froz
 # Disable telemetry during the build
 ENV NEXT_TELEMETRY_DISABLED=1
 
-ARG API_BASE_URL
+ARG API_BASE_URL="https://api.misonomika.dev"
+ARG STATIC_URL="https://media.misonomika.dev"
+ARG APP_URL="https://qct.misonomika.dev"
 ENV NEXT_PUBLIC_API_BASE_URL=${API_BASE_URL}
+ENV NEXT_PUBLIC_STATIC_URL=${STATIC_URL}
+ENV NEXT_PUBLIC_APP_URL=${APP_URL}
 
 COPY . .
 RUN bun run build
@@ -22,7 +26,6 @@ RUN bun run build
 FROM base AS runner
 WORKDIR /app
 
-RUN groupadd --system --gid 1001 bun
 RUN useradd --system --uid 1001 nextjs
 
 COPY --from=builder /app/next.config.ts ./
