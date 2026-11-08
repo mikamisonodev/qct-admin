@@ -52,7 +52,7 @@ const Page: NextPage = () => {
                 <DashboardSkeleton />
             ) : (
                 <div className="flex flex-1 flex-col gap-6 p-4">
-                    <Card className="bg-gradient-to-br from-primary/10 via-card to-card">
+                    <Card className="bg-linear-to-br from-primary/10 via-card to-card">
                         <CardHeader>
                             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                                 <div className="flex items-center gap-4">
