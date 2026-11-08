@@ -14,8 +14,9 @@ import {
     Trash2,
     UtensilsCrossed,
 } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useState } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { type Control, Controller, useForm, type UseFormSetValue, useFormState, useWatch } from "react-hook-form";
 import { z } from "zod";
 
 import { TranslationStatusBadge } from "@/app/dashboard/menus/_components/menu-dialogs";
@@ -59,6 +60,45 @@ export const poiSchema = z.object({
 });
 
 export type PoiFormValues = z.infer<typeof poiSchema>;
+
+// MapLibre relies on browser APIs (window, WebGL), so skip server prerendering.
+const PoiLocationPicker = dynamic(() => import("./poi-location-picker"), {
+    ssr: false,
+    loading: () => <Skeleton className="h-72 w-full rounded-lg" />,
+});
+
+type PoiLocationFieldProps = {
+    control: Control<PoiFormValues>;
+    setValue: UseFormSetValue<PoiFormValues>;
+    centerOnUserLocation?: boolean;
+};
+
+const PoiLocationField = ({ control, setValue, centerOnUserLocation }: PoiLocationFieldProps) => {
+    const [latitude, longitude, geofenceRadius] = useWatch({
+        control,
+        name: ["latitude", "longitude", "geofenceRadius"],
+    });
+    const { errors } = useFormState({ control, name: ["latitude", "longitude"] });
+    const locationErrors = [errors.latitude, errors.longitude].filter(Boolean);
+
+    return (
+        <Field data-invalid={locationErrors.length > 0}>
+            <FieldLabel>Location</FieldLabel>
+            <PoiLocationPicker
+                latitude={latitude}
+                longitude={longitude}
+                radius={geofenceRadius}
+                centerOnUserLocation={centerOnUserLocation}
+                invalid={locationErrors.length > 0}
+                onChange={(lat, lng) => {
+                    setValue("latitude", lat, { shouldValidate: true, shouldDirty: true });
+                    setValue("longitude", lng, { shouldValidate: true, shouldDirty: true });
+                }}
+            />
+            {locationErrors.length > 0 && <FieldError errors={locationErrors} />}
+        </Field>
+    );
+};
 
 const languageLabels: Record<string, string> = {
     vi: "Vietnamese (VI)",
@@ -113,7 +153,7 @@ export const CreatePoiDialog = ({ onClose, isPending, onSubmit }: CreatePoiDialo
         label: `${menu.name} (${menu.address})`,
     }));
 
-    const { control, handleSubmit } = useForm<PoiFormValues>({
+    const { control, handleSubmit, setValue } = useForm<PoiFormValues>({
         resolver: zodResolver(poiSchema),
         defaultValues: {
             name: "",
@@ -206,44 +246,7 @@ export const CreatePoiDialog = ({ onClose, isPending, onSubmit }: CreatePoiDialo
                                 </Field>
                             )}
                         />
-                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                            <Controller
-                                name="latitude"
-                                control={control}
-                                render={({ field, fieldState }) => (
-                                    <Field data-invalid={fieldState.invalid}>
-                                        <FieldLabel htmlFor="form-create-poi-lat">Latitude</FieldLabel>
-                                        <Input
-                                            id="form-create-poi-lat"
-                                            type="number"
-                                            step="any"
-                                            aria-invalid={fieldState.invalid}
-                                            value={field.value}
-                                            onChange={event => field.onChange(Number(event.target.value))}
-                                        />
-                                        {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-                                    </Field>
-                                )}
-                            />
-                            <Controller
-                                name="longitude"
-                                control={control}
-                                render={({ field, fieldState }) => (
-                                    <Field data-invalid={fieldState.invalid}>
-                                        <FieldLabel htmlFor="form-create-poi-lng">Longitude</FieldLabel>
-                                        <Input
-                                            id="form-create-poi-lng"
-                                            type="number"
-                                            step="any"
-                                            aria-invalid={fieldState.invalid}
-                                            value={field.value}
-                                            onChange={event => field.onChange(Number(event.target.value))}
-                                        />
-                                        {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-                                    </Field>
-                                )}
-                            />
-                        </div>
+                        <PoiLocationField control={control} setValue={setValue} centerOnUserLocation />
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             <Controller
                                 name="geofenceRadius"
@@ -330,7 +333,7 @@ export const EditPoiDialog = ({ poi, onClose, isPending, onSubmit }: EditPoiDial
         label: `${menu.name} (${menu.address})`,
     }));
 
-    const { control, handleSubmit } = useForm<PoiFormValues>({
+    const { control, handleSubmit, setValue } = useForm<PoiFormValues>({
         resolver: zodResolver(poiSchema),
         defaultValues: {
             name: poi.name,
@@ -425,44 +428,7 @@ export const EditPoiDialog = ({ poi, onClose, isPending, onSubmit }: EditPoiDial
                                 </Field>
                             )}
                         />
-                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                            <Controller
-                                name="latitude"
-                                control={control}
-                                render={({ field, fieldState }) => (
-                                    <Field data-invalid={fieldState.invalid}>
-                                        <FieldLabel htmlFor="form-edit-poi-lat">Latitude</FieldLabel>
-                                        <Input
-                                            id="form-edit-poi-lat"
-                                            type="number"
-                                            step="any"
-                                            aria-invalid={fieldState.invalid}
-                                            value={field.value}
-                                            onChange={event => field.onChange(Number(event.target.value))}
-                                        />
-                                        {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-                                    </Field>
-                                )}
-                            />
-                            <Controller
-                                name="longitude"
-                                control={control}
-                                render={({ field, fieldState }) => (
-                                    <Field data-invalid={fieldState.invalid}>
-                                        <FieldLabel htmlFor="form-edit-poi-lng">Longitude</FieldLabel>
-                                        <Input
-                                            id="form-edit-poi-lng"
-                                            type="number"
-                                            step="any"
-                                            aria-invalid={fieldState.invalid}
-                                            value={field.value}
-                                            onChange={event => field.onChange(Number(event.target.value))}
-                                        />
-                                        {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-                                    </Field>
-                                )}
-                            />
-                        </div>
+                        <PoiLocationField control={control} setValue={setValue} />
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             <Controller
                                 name="geofenceRadius"
