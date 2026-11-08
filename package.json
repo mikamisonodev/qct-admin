@@ -39,7 +39,6 @@
     "@commitlint/config-angular": "^21.2.4",
     "@tailwindcss/turbopack": "^4",
     "@types/bun": "^1.4.4",
-    "@types/leaflet": "^1.9.22",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
