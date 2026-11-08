@@ -7,7 +7,7 @@ import unusedImports from "eslint-plugin-unused-imports";
 const eslintConfig = defineConfig([
     ...nextVitals,
     ...nextTs,
-    globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts"]),
+    globalIgnores([".next/**", "out/**", "build/**", "public/**", "next-env.d.ts"]),
     {
         plugins: {
             "simple-import-sort": simpleImportSort,
