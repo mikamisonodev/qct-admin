@@ -1,6 +1,7 @@
 "use client";
 
-import { Eye, MapPin, MoreHorizontal, Pencil, Send, Trash2, UtensilsCrossed } from "lucide-react";
+import { BarChart3, Eye, MapPin, MoreHorizontal, Pencil, Send, Trash2, UtensilsCrossed } from "lucide-react";
+import Link from "next/link";
 
 import { TranslationStatusBadge } from "@/app/dashboard/menus/_components/menu-dialogs";
 import { Badge } from "@/components/ui/badge";
@@ -194,6 +195,12 @@ const PoisTable = ({ pois, isLoading, translationEvents, onAction }: PoisTablePr
                                             <DropdownMenuItem onClick={() => onAction("view", poi)}>
                                                 <Eye />
                                                 View details & audio
+                                            </DropdownMenuItem>
+                                            <DropdownMenuItem
+                                                render={<Link href={`/dashboard/analytics?tab=poi&poiId=${poi.id}`} />}
+                                            >
+                                                <BarChart3 />
+                                                View analytics
                                             </DropdownMenuItem>
                                             <DropdownMenuItem onClick={() => onAction("edit", poi)}>
                                                 <Pencil />
