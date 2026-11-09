@@ -1,7 +1,8 @@
 "use client";
 
-import { ChevronRight, ChevronsUpDown, LogOut, MapPin, Settings, UserCircle } from "lucide-react";
+import { ChevronRight, ChevronsUpDown, LogOut, MapPin, Moon, Settings, Sun, UserCircle } from "lucide-react";
 import Link from "next/link";
+import { useTheme } from "next-themes";
 import { useState } from "react";
 
 import LogoutAlert from "@/components/logout-alert";
@@ -38,6 +39,7 @@ const AppSidebar = () => {
     const [logoutAlertOpen, setLogoutAlertOpen] = useState(false);
     const [settingsOpen, setSettingsOpen] = useState(false);
     const [switchAccountOpen, setSwitchAccountOpen] = useState(false);
+    const { theme, setTheme } = useTheme();
 
     const isMobile = useIsMobile();
     const session = authClient.useSession();
@@ -63,6 +65,7 @@ const AppSidebar = () => {
                     <SidebarMenuItem>
                         <SidebarMenuButton
                             className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+                            render={<Link href="/dashboard" />}
                             size="lg"
                         >
                             <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
@@ -132,6 +135,19 @@ const AppSidebar = () => {
                                 </DropdownMenuGroup>
                                 <DropdownMenuSeparator />
                                 <DropdownMenuGroup>
+                                    <DropdownMenuItem onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>
+                                        {theme === "dark" ? (
+                                            <>
+                                                <Sun />
+                                                Light mode
+                                            </>
+                                        ) : (
+                                            <>
+                                                <Moon />
+                                                Dark mode
+                                            </>
+                                        )}
+                                    </DropdownMenuItem>
                                     <DropdownMenuItem onClick={() => setSettingsOpen(true)}>
                                         <Settings />
                                         Settings
