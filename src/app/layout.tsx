@@ -3,6 +3,7 @@ import "@/styles/globals.css";
 import type { Metadata } from "next";
 
 import QueryProvider from "@/components/providers/query-provider";
+import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/toast";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { inter } from "@/configs/font";
@@ -21,8 +22,10 @@ const RootLayout = ({ children }: LayoutProps<"/">) => {
         <html lang="en" dir="ltr" suppressHydrationWarning>
             <body className={cn("h-full antialiased font-sans", inter.variable)}>
                 <QueryProvider>
-                    <TooltipProvider>{children}</TooltipProvider>
-                    <Toaster />
+                    <ThemeProvider>
+                        <TooltipProvider>{children}</TooltipProvider>
+                        <Toaster />
+                    </ThemeProvider>
                 </QueryProvider>
             </body>
         </html>
