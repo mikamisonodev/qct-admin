@@ -1,4 +1,4 @@
-import { Bell, BriefcaseBusiness, type LucideIcon, MapIcon, MapPin, UserCircle } from "lucide-react";
+import { BarChart3, Bell, BriefcaseBusiness, type LucideIcon, MapIcon, MapPin, UserCircle } from "lucide-react";
 
 import type { UserRole } from "@/configs/roles";
 
@@ -30,6 +30,12 @@ export const navigationByRole: Record<UserRole, NavigationGroup[]> = {
                     description: "Create and update the menus and dishes shown to visitors.",
                     href: "/dashboard/menus",
                     icon: MapIcon,
+                },
+                {
+                    title: "Analytics",
+                    description: "Track POI visits, localization audio listens, and menu traffic over time.",
+                    href: "/dashboard/analytics",
+                    icon: BarChart3,
                 },
                 {
                     title: "My Submissions",

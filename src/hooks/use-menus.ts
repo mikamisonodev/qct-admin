@@ -266,6 +266,7 @@ export const useMenuTranslationEvents = (enabled = true) => {
 export const menuRoomJoinedCountQueryKey = (id: string) => [...menusKey, "room", "joined", id] as const;
 
 export const useMenuRoomJoinedCount = (menuId: string | null) => {
+    const queryClient = useQueryClient();
     const query = useQuery({
         queryKey: menuRoomJoinedCountQueryKey(menuId ?? ""),
         queryFn: async (): Promise<number> => {
@@ -276,6 +277,33 @@ export const useMenuRoomJoinedCount = (menuId: string | null) => {
         enabled: Boolean(menuId),
         refetchInterval: 10_000,
     });
+
+    useEffect(() => {
+        if (!menuId || typeof window === "undefined") {
+            return;
+        }
+
+        const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL ?? "";
+        const source = new EventSource(`${baseUrl}/menu/${menuId}/room/count`, {
+            withCredentials: true,
+        });
+
+        source.onmessage = message => {
+            try {
+                const payload = JSON.parse(message.data) as { joinedCount?: number };
+
+                if (typeof payload.joinedCount === "number") {
+                    queryClient.setQueryData(menuRoomJoinedCountQueryKey(menuId), payload.joinedCount);
+                }
+            } catch {
+                // Ignore malformed SSE payloads
+            }
+        };
+
+        return () => {
+            source.close();
+        };
+    }, [menuId, queryClient]);
 
     return { joinedCount: menuId ? (query.data ?? null) : null };
 };

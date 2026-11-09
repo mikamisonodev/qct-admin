@@ -1,6 +1,7 @@
 "use client";
 
-import { Eye, MapIcon, MapPin, MoreHorizontal, Pencil, QrCode, Trash2, UtensilsCrossed } from "lucide-react";
+import { BarChart3, Eye, MapIcon, MapPin, MoreHorizontal, Pencil, QrCode, Trash2, UtensilsCrossed } from "lucide-react";
+import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -165,6 +166,14 @@ const MenusTable = ({ menus, isLoading, translationEvents, onAction }: MenusTabl
                                             <DropdownMenuItem onClick={() => onAction("view", menu)}>
                                                 <Eye />
                                                 View details & room
+                                            </DropdownMenuItem>
+                                            <DropdownMenuItem
+                                                render={
+                                                    <Link href={`/dashboard/analytics?tab=menu&menuId=${menu.id}`} />
+                                                }
+                                            >
+                                                <BarChart3 />
+                                                View analytics
                                             </DropdownMenuItem>
                                             <DropdownMenuItem onClick={() => onAction("edit", menu)}>
                                                 <Pencil />
