@@ -124,6 +124,62 @@ paths:
       summary: Create a point of interest
       tags:
         - POI
+  /poi/nearby:
+    get:
+      description: Get active points of interest within a given radius (in meters)
+        from the specified latitude and longitude.
+      operationId: PoiController_getNearby
+      parameters:
+        - name: lat
+          required: true
+          in: query
+          description: Latitude
+          schema:
+            example: 10.76
+            type: number
+        - name: lng
+          required: true
+          in: query
+          description: Longitude
+          schema:
+            example: 106.7
+            type: number
+        - name: radius
+          required: true
+          in: query
+          description: Search radius in meters
+          schema:
+            minimum: 0
+            example: 1000
+            type: number
+        - name: limit
+          required: false
+          in: query
+          schema:
+            minimum: 1
+            example: 10
+            type: number
+        - name: offset
+          required: false
+          in: query
+          schema:
+            minimum: 0
+            example: 0
+            type: number
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PoiResponseDto"
+        "400":
+          description: Invalid query parameters
+      summary: Get nearby points of interest
+      tags:
+        - POI
   /poi/{id}:
     get:
       description: Get details of a point of interest. By default, only active POIs
@@ -254,6 +310,65 @@ paths:
       security:
         - better-auth.session_token: []
       summary: Request POI activation
+      tags:
+        - POI
+  /poi/{id}/visit:
+    post:
+      operationId: PoiController_recordVisit
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            format: uuid
+            type: string
+      responses:
+        "200":
+          description: Updated POI visit count
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CountResponseDto"
+        "404":
+          description: POI not found
+      summary: Record a POI visit
+      tags:
+        - POI
+  /poi/{id}/listen:
+    post:
+      operationId: PoiController_recordListen
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            format: uuid
+            type: string
+        - name: language
+          required: true
+          in: query
+          description: Language of the localization audio listened to
+          schema:
+            type: string
+            enum:
+              - vi
+              - en
+              - ja
+              - ko
+              - zh-CN
+            example: vi
+      responses:
+        "200":
+          description: Updated localization listen count
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CountResponseDto"
+        "400":
+          description: Invalid language parameter
+        "404":
+          description: POI or localization not found
+      summary: Record a POI localization audio listen
       tags:
         - POI
   /poi/translation/event:
@@ -469,6 +584,28 @@ paths:
         "404":
           description: Menu not found
       summary: Join menu room
+      tags:
+        - Menu
+  /menu/{id}/room/count:
+    get:
+      operationId: MenuController_roomJoinedCount
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            format: uuid
+            type: string
+      responses:
+        "200":
+          description: Server-sent menu room joined count events
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RoomEventResponseDto"
+        "404":
+          description: Menu not found
+      summary: Stream menu room joined count
       tags:
         - Menu
   /menu/{id}/room/joined:
@@ -1042,6 +1179,263 @@ paths:
       summary: Reject a POI activation submission
       tags:
         - Submissions
+  /analytics/poi/{id}/visit:
+    get:
+      description: Get POI visit count breakdown by each hour in a day (period=day),
+        each day in a month (period=month), or each month in a year
+        (period=year).
+      operationId: AnalyticsController_getPoiVisitAnalytics
+      parameters:
+        - name: id
+          required: true
+          in: path
+          description: POI ID
+          schema:
+            format: uuid
+            type: string
+        - name: period
+          required: false
+          in: query
+          description: "Time granularity filter: 'day' (each hour in day), 'month' (each
+            day in month), 'year' (each month in year)"
+          schema:
+            default: day
+            example: day
+            type: string
+            enum:
+              - day
+              - month
+              - year
+        - name: date
+          required: false
+          in: query
+          description: Reference ISO date string (YYYY-MM-DD). Defaults to the current date.
+          schema:
+            example: 2026-11-09
+            type: string
+        - name: day
+          required: false
+          in: query
+          description: Optional day of month (1-31). Overrides the day from 'date'.
+          schema:
+            minimum: 1
+            maximum: 31
+            example: 9
+            type: number
+        - name: month
+          required: false
+          in: query
+          description: Optional month of year (1-12). Overrides the month from 'date'.
+          schema:
+            minimum: 1
+            maximum: 12
+            example: 11
+            type: number
+        - name: year
+          required: false
+          in: query
+          description: Optional year (e.g. 2026). Overrides the year from 'date'.
+          schema:
+            minimum: 1970
+            maximum: 2100
+            example: 2026
+            type: number
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalyticsResponseDto"
+        "400":
+          description: Invalid query parameters
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden - requires POIOwner or Admin role
+        "404":
+          description: POI not found
+      security:
+        - better-auth.session_token: []
+      summary: Get POI visit count analytics
+      tags:
+        - Analytics
+  /analytics/poi/{id}/listen:
+    get:
+      description: Get POI localization audio listen count breakdown by each hour in a
+        day (period=day), each day in a month (period=month), or each month in a
+        year (period=year), with per-language breakdown and optional language
+        filter.
+      operationId: AnalyticsController_getPoiListenAnalytics
+      parameters:
+        - name: id
+          required: true
+          in: path
+          description: POI ID
+          schema:
+            format: uuid
+            type: string
+        - name: period
+          required: false
+          in: query
+          description: "Time granularity filter: 'day' (each hour in day), 'month' (each
+            day in month), 'year' (each month in year)"
+          schema:
+            default: day
+            example: day
+            type: string
+            enum:
+              - day
+              - month
+              - year
+        - name: date
+          required: false
+          in: query
+          description: Reference ISO date string (YYYY-MM-DD). Defaults to the current date.
+          schema:
+            example: 2026-11-09
+            type: string
+        - name: day
+          required: false
+          in: query
+          description: Optional day of month (1-31). Overrides the day from 'date'.
+          schema:
+            minimum: 1
+            maximum: 31
+            example: 9
+            type: number
+        - name: month
+          required: false
+          in: query
+          description: Optional month of year (1-12). Overrides the month from 'date'.
+          schema:
+            minimum: 1
+            maximum: 12
+            example: 11
+            type: number
+        - name: year
+          required: false
+          in: query
+          description: Optional year (e.g. 2026). Overrides the year from 'date'.
+          schema:
+            minimum: 1970
+            maximum: 2100
+            example: 2026
+            type: number
+        - name: language
+          required: false
+          in: query
+          description: Optional language filter for localization listen count.
+          schema:
+            example: vi
+            type: string
+            enum:
+              - vi
+              - en
+              - ja
+              - ko
+              - zh-CN
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PoiListenAnalyticsResponseDto"
+        "400":
+          description: Invalid query parameters
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden - requires POIOwner or Admin role
+        "404":
+          description: POI not found
+      security:
+        - better-auth.session_token: []
+      summary: Get POI localization listen count analytics
+      tags:
+        - Analytics
+  /analytics/menu/{id}/visit:
+    get:
+      description: Get menu visit count breakdown by each hour in a day (period=day),
+        each day in a month (period=month), or each month in a year
+        (period=year).
+      operationId: AnalyticsController_getMenuVisitAnalytics
+      parameters:
+        - name: id
+          required: true
+          in: path
+          description: Menu ID
+          schema:
+            format: uuid
+            type: string
+        - name: period
+          required: false
+          in: query
+          description: "Time granularity filter: 'day' (each hour in day), 'month' (each
+            day in month), 'year' (each month in year)"
+          schema:
+            default: day
+            example: day
+            type: string
+            enum:
+              - day
+              - month
+              - year
+        - name: date
+          required: false
+          in: query
+          description: Reference ISO date string (YYYY-MM-DD). Defaults to the current date.
+          schema:
+            example: 2026-11-09
+            type: string
+        - name: day
+          required: false
+          in: query
+          description: Optional day of month (1-31). Overrides the day from 'date'.
+          schema:
+            minimum: 1
+            maximum: 31
+            example: 9
+            type: number
+        - name: month
+          required: false
+          in: query
+          description: Optional month of year (1-12). Overrides the month from 'date'.
+          schema:
+            minimum: 1
+            maximum: 12
+            example: 11
+            type: number
+        - name: year
+          required: false
+          in: query
+          description: Optional year (e.g. 2026). Overrides the year from 'date'.
+          schema:
+            minimum: 1970
+            maximum: 2100
+            example: 2026
+            type: number
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalyticsResponseDto"
+        "400":
+          description: Invalid query parameters
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden - requires POIOwner or Admin role
+        "404":
+          description: Menu not found
+      security:
+        - better-auth.session_token: []
+      summary: Get menu visit count analytics
+      tags:
+        - Analytics
   /health:
     get:
       operationId: AppController_healthCheck
@@ -1306,6 +1700,14 @@ components:
           format: uuid
       required:
         - id
+    CountResponseDto:
+      type: object
+      properties:
+        count:
+          type: number
+          example: 1
+      required:
+        - count
     PoiTranslationEventResponseDto:
       type: object
       properties:
@@ -1640,14 +2042,6 @@ components:
         - submissionId
         - isRead
         - createdAt
-    CountResponseDto:
-      type: object
-      properties:
-        count:
-          type: number
-          example: 1
-      required:
-        - count
     PoiBriefResponseDto:
       type: object
       properties:
@@ -1709,6 +2103,149 @@ components:
         - status
         - poi
         - owner
+    AnalyticsBucketDto:
+      type: object
+      properties:
+        time:
+          type: number
+          example: 0
+          description: Bucket index (0-23 for day, 1-31 for month, 1-12 for year)
+        label:
+          type: string
+          example: 00:00
+          description: Formatted time label
+        count:
+          type: number
+          example: 5
+      required:
+        - time
+        - label
+        - count
+    AnalyticsResponseDto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        period:
+          type: string
+          enum:
+            - day
+            - month
+            - year
+          example: day
+        year:
+          type: number
+          example: 2026
+        month:
+          type: number
+          example: 11
+        day:
+          type: number
+          example: 9
+        totalCount:
+          type: number
+          example: 42
+          description: Total count in the filtered period
+        allTimeCount:
+          type: number
+          example: 120
+          description: All-time total count
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/AnalyticsBucketDto"
+      required:
+        - id
+        - period
+        - year
+        - totalCount
+        - allTimeCount
+        - data
+    PoiLanguageAnalyticsDto:
+      type: object
+      properties:
+        language:
+          type: string
+          enum:
+            - vi
+            - en
+            - ja
+            - ko
+            - zh-CN
+          example: vi
+        totalCount:
+          type: number
+          example: 15
+          description: Total listens for this language in the period
+        allTimeCount:
+          type: number
+          example: 50
+          description: All-time listens for this language
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/AnalyticsBucketDto"
+      required:
+        - language
+        - totalCount
+        - allTimeCount
+        - data
+    PoiListenAnalyticsResponseDto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        period:
+          type: string
+          enum:
+            - day
+            - month
+            - year
+          example: day
+        year:
+          type: number
+          example: 2026
+        month:
+          type: number
+          example: 11
+        day:
+          type: number
+          example: 9
+        totalCount:
+          type: number
+          example: 42
+          description: Total count in the filtered period
+        allTimeCount:
+          type: number
+          example: 120
+          description: All-time total count
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/AnalyticsBucketDto"
+        language:
+          type: string
+          enum:
+            - vi
+            - en
+            - ja
+            - ko
+            - zh-CN
+          example: vi
+        localizations:
+          type: array
+          items:
+            $ref: "#/components/schemas/PoiLanguageAnalyticsDto"
+      required:
+        - id
+        - period
+        - year
+        - totalCount
+        - allTimeCount
+        - data
+        - localizations
     HealthResponseDto:
       type: object
       properties:
