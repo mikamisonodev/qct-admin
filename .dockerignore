@@ -15,6 +15,7 @@ README.md
 **/.env
 **/.git
 **/.gitignore
+**/.gitkeep
 AGENTS.md
 eslint.config.mjs
 next-env.d.ts
