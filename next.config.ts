@@ -1,7 +1,6 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-    deploymentId: process.env.GIT_HASH,
     experimental: {
         agentFeedback: true,
     },
