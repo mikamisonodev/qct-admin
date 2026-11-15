@@ -29,8 +29,8 @@ WORKDIR /app
 RUN useradd --system --uid 1001 nextjs
 
 COPY --from=builder /app/next.config.ts ./
-COPY --from=builder /app/node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs ./public/maplibre-gl-worker.mjs
 COPY --from=builder /app/public ./public
+COPY --from=builder /app/node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs ./public/maplibre-gl-worker.mjs
 COPY --from=builder /app/package.json ./package.json
 COPY --from=builder --chown=nextjs:bun /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:bun /app/.next/static ./.next/static
