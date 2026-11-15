@@ -6,7 +6,7 @@ on:
 
 env:
   REGISTRY: ghcr.io
-  IMAGE_NAME: qct-app-admin
+  IMAGE_NAME: ${{github.repository_owner}}/qct-app-admin
 
 jobs:
   build-and-push:
