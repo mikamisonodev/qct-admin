@@ -119,6 +119,8 @@ paths:
           description: Unauthorized
         "403":
           description: Forbidden - requires POIOwner role
+        "409":
+          description: A POI already exists within 20 meters of this location
       security:
         - better-auth.session_token: []
       summary: Create a point of interest
@@ -1448,6 +1450,16 @@ paths:
               schema:
                 $ref: "#/components/schemas/HealthResponseDto"
       summary: Check API health
+      tags:
+        - System
+  /:
+    get:
+      operationId: AppController_welcome
+      parameters: []
+      responses:
+        "200":
+          description: Welcome message
+      summary: Welcome to the API
       tags:
         - System
 info:

@@ -1,6 +1,7 @@
 "use client";
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { isAxiosError } from "axios";
 import { useEffect, useState } from "react";
 
 import request from "@/api/request";
@@ -178,6 +179,16 @@ export const useCreatePoi = () => {
             return response.data;
         },
         onError: (error: unknown) => {
+            if (isAxiosError(error) && error.response?.status === 409) {
+                toast.add({
+                    type: "error",
+                    title: "POI creation blocked",
+                    description:
+                        "Another POI already exists within 20 meters of this location. Please choose a location farther away.",
+                });
+                return;
+            }
+
             toast.add({
                 type: "error",
                 title: "Failed to create POI",
